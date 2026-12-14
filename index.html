@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawer Box Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #f2f4f7; color: #1d2330; font-size: 17px; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  header { background: #1f3b63; color: #fff; margin: -16px -16px 16px; padding: 16px; }
+  header h1 { font-size: 20px; margin: 0 0 10px; }
+  .bar { height: 8px; background: #3e5d8a; border-radius: 4px; overflow: hidden; }
+  #fill { height: 100%; width: 20%; background: #7fd1a3; transition: width .3s; }
+  #stepLbl { margin: 8px 0 0; font-size: 14px; opacity: .9; }
+  h2 { font-size: 20px; margin: 4px 0 6px; }
+  p.hint { margin: 0 0 14px; font-size: 15px; color: #4a5566; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .opt { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid #d5dbe5; border-radius: 12px; padding: 12px; margin-bottom: 12px; cursor: pointer; }
+  .opt input { width: 22px; height: 22px; flex-shrink: 0; }
+  .opt:has(input:checked) { border-color: #1f3b63; background: #eef4fc; }
+  .opt svg { width: 90px; height: 70px; flex-shrink: 0; }
+  .opt span { font-size: 16px; }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .row > div { flex: 1; }
+  label.lbl { display: block; font-size: 14px; color: #4a5566; margin-bottom: 4px; }
+  input[type=number], select { width: 100%; font-size: 18px; padding: 12px; border: 2px solid #c5ccd8; border-radius: 10px; background: #fff; }
+  .thick { display: flex; gap: 10px; margin-bottom: 12px; }
+  .thick label { flex: 1; border: 2px solid #d5dbe5; border-radius: 10px; padding: 12px; text-align: center; background: #fff; font-size: 18px; cursor: pointer; }
+  .thick label:has(input:checked) { border-color: #1f3b63; background: #eef4fc; font-weight: 600; }
+  .thick input { display: none; }
+  .pic { display: block; margin: 0 auto 12px; width: 100%; max-width: 260px; }
+  .err { color: #b3261e; background: #fdecea; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 15px; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  button { font-size: 18px; padding: 14px 18px; border-radius: 10px; border: none; cursor: pointer; min-height: 50px; flex: 1; }
+  button.primary { background: #1f3b63; color: #fff; }
+  button.secondary { background: #dfe5ee; color: #1d2330; }
+  .hide { display: none !important; }
+  .wip { text-align: center; padding: 40px 10px; }
+  .wip h2 { font-size: 24px; }
+  table.res { width: 100%; border-collapse: collapse; }
+  .panel { border-bottom: 1px solid #e3e8ef; padding: 10px 0; }
+  .panel:last-child { border-bottom: none; }
+  .panel b { font-size: 17px; }
+  .panel div { font-size: 17px; margin-top: 4px; }
+  .sub { color: #4a5566; font-size: 14px; }
+  .big { font-size: 19px; font-weight: 600; }
+  .note { font-size: 13px; color: #4a5566; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Drawer Box Calculator</h1>
+  <div class="bar"><div id="fill"></div></div>
+  <p id="stepLbl">Step 1 of 5</p>
+</header>
+
+<!-- STEP 1: BOX TYPE -->
+<section id="box" class="screen">
+  <h2>1. Box type</h2>
+  <p class="hint">Pick how the front and back sit.</p>
+
+  <label class="opt">
+    <input type="radio" name="box" value="inside">
+    <svg viewBox="0 0 100 80">
+      <rect x="10" y="6" width="8" height="68" fill="#1f3b63"/>
+      <rect x="82" y="6" width="8" height="68" fill="#1f3b63"/>
+      <rect x="18" y="8" width="64" height="7" fill="#7fa3d1"/>
+      <rect x="18" y="65" width="64" height="7" fill="#7fa3d1"/>
+    </svg>
+    <span><b>A.</b> Front and back go <b>inside</b> the side panels</span>
+  </label>
+
+  <label class="opt">
+    <input type="radio" name="box" value="inline">
+    <svg viewBox="0 0 100 80">
+      <rect x="10" y="6" width="8" height="68" fill="#1f3b63"/>
+      <rect x="82" y="6" width="8" height="68" fill="#1f3b63"/>
+      <rect x="10" y="8" width="80" height="7" fill="#7fa3d1"/>
+      <rect x="10" y="65" width="80" height="7" fill="#7fa3d1"/>
+    </svg>
+    <span><b>B.</b> Front and back are <b>in line</b> with the side panels</span>
+  </label>
+
+  <div id="boxErr" class="err hide">Please pick one option.</div>
+  <div class="nav">
+    <span></span>
+    <button class="primary" onclick="nextBox()">Next</button>
+  </div>
+</section>
+
+<!-- WORK IN PROGRESS (option B) -->
+<section id="wip" class="screen hide">
+  <div class="wip">
+    <h2>Work in Progress</h2>
+    <p class="hint">This option is not ready yet.</p>
+  </div>
+  <div class="nav">
+    <button class="secondary" onclick="back()">BACK</button>
+  </div>
+</section>
+
+<!-- STEP 2: DEPTH + THICKNESS -->
+<section id="depth" class="screen hide">
+  <h2>2. Cabinet depth</h2>
+  <p class="hint">Outside depth of the cabinet, front to back.</p>
+  <svg class="pic" viewBox="0 0 200 110">
+    <rect x="20" y="15" width="160" height="70" fill="none" stroke="#1f3b63" stroke-width="4"/>
+    <line x1="20" y1="100" x2="180" y2="100" stroke="#333" stroke-width="2"/>
+    <line x1="20" y1="92" x2="20" y2="108" stroke="#333" stroke-width="2"/>
+    <line x1="180" y1="92" x2="180" y2="108" stroke="#333" stroke-width="2"/>
+    <text x="100" y="98" text-anchor="middle" font-size="14" fill="#1d2330" dy="-2"> </text>
+    <text x="100" y="60" text-anchor="middle" font-size="16" fill="#1f3b63">DEPTH</text>
+  </svg>
+
+  <div class="row">
+    <div>
+      <label class="lbl">Whole inches</label>
+      <input id="dW" type="number" min="0" inputmode="numeric" placeholder="e.g. 22">
+    </div>
+    <div>
+      <label class="lbl">Fraction</label>
+      <select id="dF"></select>
+    </div>
+  </div>
+
+  <label class="lbl">Panel thickness</label>
+  <div class="thick">
+    <label><input type="radio" name="th" value="3/4">3/4"</label>
+    <label><input type="radio" name="th" value="5/8">5/8"</label>
+  </div>
+
+  <div id="depthErr" class="err hide"></div>
+  <div class="nav">
+    <button class="secondary" onclick="back()">BACK</button>
+    <button class="primary" onclick="nextDepth()">Next</button>
+  </div>
+</section>
+
+<!-- STEP 3: RUNNER CHOICE (only when more than one fits) -->
+<section id="runner" class="screen hide">
+  <h2>3. Pick a runner</h2>
+  <p class="hint">More than one runner fits. Choose one.</p>
+  <div id="runnerList"></div>
+  <div id="runnerErr" class="err hide">Please pick one runner.</div>
+  <div class="nav">
+    <button class="secondary" onclick="back()">BACK</button>
+    <button class="primary" onclick="nextRunner()">Next</button>
+  </div>
+</section>
+
+<!-- STEP 4: OPENING SIZE -->
+<section id="opening" class="screen hide">
+  <h2>4. Opening size</h2>
+  <p class="hint">Measure the opening where the drawer goes.</p>
+  <svg class="pic" viewBox="0 0 200 130">
+    <rect x="40" y="25" width="130" height="90" fill="none" stroke="#1f3b63" stroke-width="4"/>
+    <line x1="40" y1="12" x2="170" y2="12" stroke="#333" stroke-width="2"/>
+    <text x="105" y="8" text-anchor="middle" font-size="14" fill="#1f3b63">WIDTH</text>
+    <line x1="22" y1="25" x2="22" y2="115" stroke="#333" stroke-width="2"/>
+    <text x="14" y="75" text-anchor="middle" font-size="14" fill="#1f3b63" transform="rotate(-90 14 75)">HEIGHT</text>
+  </svg>
+
+  <label class="lbl"><b>Opening height</b></label>
+  <div class="row">
+    <div><input id="oHW" type="number" min="0" inputmode="numeric" placeholder="whole in."></div>
+    <div><select id="oHF"></select></div>
+  </div>
+
+  <label class="lbl"><b>Opening width</b></label>
+  <div class="row">
+    <div><input id="oWW" type="number" min="0" inputmode="numeric" placeholder="whole in."></div>
+    <div><select id="oWF"></select></div>
+  </div>
+
+  <div id="openErr" class="err hide"></div>
+  <div class="nav">
+    <button class="secondary" onclick="back()">BACK</button>
+    <button class="primary" onclick="nextOpening()">Show Sizes</button>
+  </div>
+</section>
+
+<!-- STEP 5: RESULTS -->
+<section id="result" class="screen hide">
+  <h2>5. Your drawer box sizes</h2>
+  <div class="card">
+    <div class="sub">Cabinet depth</div><div class="big" id="rCab"></div>
+    <div class="sub" style="margin-top:8px">Drawer depth</div><div class="big" id="rDrw"></div>
+    <div class="sub" style="margin-top:8px">Runner product number</div><div class="big" id="rRun"></div>
+  </div>
+  <div class="card" id="panels"></div>
+  <p class="note">All sizes are rounded up to the next 1/32". Cut 1 each of the 5 panels.</p>
+  <div class="nav">
+    <button class="secondary" onclick="back()">BACK</button>
+    <button class="primary" onclick="location.reload()">Start Over</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+const MM = 25.4;
+const screenIds = ['box','wip','depth','runner','opening','result'];
+const STEP = {box:1, wip:1, depth:2, runner:3, opening:4, result:5};
+let stack = [], cur = 'box';
+let depth32 = 0, thick = '', matches = [], chosen = null, openH32 = 0, openW32 = 0, boxType = '';
+
+// Blum TANDEM plus BLUMOTION runners (values from the two PDFs, face frame table)
+// series: F = 563F, H = 563H, D = 563. (no max depth given for 563.)
+const RUNNERS = [
+  {id:'563F5330B',   series:'F', drawer:21, min:557, max:599},
+  {id:'563F4570B',   series:'F', drawer:18, min:480, max:522},
+  {id:'563F3810B',   series:'F', drawer:15, min:404, max:446},
+  {id:'563F3050B',   series:'F', drawer:12, min:328, max:370},
+  {id:'563F2290B10', series:'F', drawer:9,  min:266, max:299},
+  {id:'563H5330B',   series:'H', drawer:21, min:557, max:599},
+  {id:'563.5330B',   series:'D', drawer:21, min:557, max:null},
+  {id:'563H4570B',   series:'H', drawer:18, min:480, max:522},
+  {id:'563.4570B',   series:'D', drawer:18, min:480, max:null},
+  {id:'563H3810B',   series:'H', drawer:15, min:404, max:446},
+  {id:'563H3050B',   series:'H', drawer:12, min:328, max:370},
+  {id:'563H2290B10', series:'H', drawer:9,  min:266, max:299}
+];
+
+const $ = id => document.getElementById(id);
+
+function go(id, push = true) {
+  if (push) stack.push(cur);
+  cur = id;
+  screenIds.forEach(s => $(s).classList.toggle('hide', s !== id));
+  $('fill').style.width = (STEP[id] / 5 * 100) + '%';
+  $('stepLbl').textContent = 'Step ' + STEP[id] + ' of 5';
+  window.scrollTo(0, 0);
+}
+function back() { if (stack.length) go(stack.pop(), false); }
+
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+// n = size in 1/32 inch units -> "20 9/16\""
+function fmt(n) {
+  const w = Math.floor(n / 32), r = n % 32;
+  if (r === 0) return w + '"';
+  const g = gcd(r, 32);
+  const f = (r / g) + '/' + (32 / g);
+  return (w ? w + ' ' : '') + f + '"';
+}
+function fracText(i) { // i = 0..31
+  if (i === 0) return '0';
+  const g = gcd(i, 32);
+  return (i / g) + '/' + (32 / g);
+}
+function fillSelects() {
+  ['dF','oHF','oWF'].forEach(id => {
+    let h = '';
+    for (let i = 0; i < 32; i++) h += `<option value="${i}">${fracText(i)}</option>`;
+    $(id).innerHTML = h;
+  });
+}
+// whole number + fraction -> total in 1/32 units, or null if not valid
+function readVal(wId, fId) {
+  const w = $(wId).value.trim();
+  if (!/^\d+$/.test(w)) return null;
+  return parseInt(w, 10) * 32 + parseInt($(fId).value, 10);
+}
+function showErr(id, msg) { const e = $(id); e.textContent = msg; e.classList.remove('hide'); }
+function hideErr(id) { $(id).classList.add('hide'); }
+
+function nextBox() {
+  const b = document.querySelector('input[name=box]:checked');
+  if (!b) return showErr('boxErr', 'Please pick one option.');
+  hideErr('boxErr');
+  boxType = b.value;
+  if (boxType === 'inline') go('wip'); else go('depth');
+}
+
+// Outside cabinet depth (inches) for each runner, from the Blum Cabinet depth column
+const CAB = {'563F5330B':24, '563F4570B':21, '563F3810B':18, '563F3050B':15, '563F2290B10':12, '563H5330B':24, '563.5330B':24, '563H4570B':21, '563.4570B':21, '563H3810B':18, '563H3050B':15, '563H2290B10':12};
+
+function fits(r, d32, th) {
+  if (th === '3/4' && r.series !== 'F') return false; // 3/4" panels only fit 563F (max 19 mm)
+  return d32 === CAB[r.id] * 32;   // outside cabinet depth must match exactly
+}
+
+function nextDepth() {
+  const d = readVal('dW', 'dF');
+  const th = document.querySelector('input[name=th]:checked');
+  if (d === null || d <= 0) return showErr('depthErr', 'Enter the cabinet depth in whole inches.');
+  if (!th) return showErr('depthErr', 'Pick the panel thickness.');
+  hideErr('depthErr');
+  depth32 = d; thick = th.value;
+  matches = RUNNERS.filter(r => fits(r, depth32, thick));
+  if (matches.length === 0) return showErr('depthErr', 'No runner fits this depth with ' + thick + '" panels. Check the depth.');
+  if (matches.length === 1) { chosen = matches[0]; go('opening'); return; }
+  buildRunnerList();
+  go('runner');
+}
+
+function buildRunnerList() {
+  let h = '';
+  matches.forEach((r, i) => {
+    const depthRange = fmt(CAB[r.id] * 32);
+    h += `<label class="opt">
+      <input type="radio" name="rn" value="${i}">
+      <span><b>${r.id}</b><br><span class="sub">Drawer length ${r.drawer}"<br>Cabinet depth ${depthRange}</span></span>
+    </label>`;
+  });
+  $('runnerList').innerHTML = h;
+  hideErr('runnerErr');
+}
+
+function nextRunner() {
+  const c = document.querySelector('input[name=rn]:checked');
+  if (!c) return showErr('runnerErr', 'Please pick one runner.');
+  chosen = matches[parseInt(c.value, 10)];
+  go('opening');
+}
+
+function nextOpening() {
+  const h = readVal('oHW', 'oHF');
+  const w = readVal('oWW', 'oWF');
+  if (h === null || h <= 0) return showErr('openErr', 'Enter the opening height in whole inches.');
+  if (w === null || w <= 0) return showErr('openErr', 'Enter the opening width in whole inches.');
+  openH32 = h; openW32 = w;
+  // Drawer box math (all in 1/32 inch)
+  const H32 = Math.ceil(openH32 - 20 / MM * 32 - 1e-9);             // opening height - 20 mm
+  const offW = chosen.series === 'F' ? 49 : 42;                       // front/rear width offset in mm
+  const W32 = Math.ceil(openW32 - offW / MM * 32 - 1e-9);            // opening width - offset
+  if (H32 <= 0) return showErr('openErr', 'Opening height is too small.');
+  if (W32 <= 0) return showErr('openErr', 'Opening width is too small.');
+  hideErr('openErr');
+  showResults(H32, W32);
+  go('result');
+}
+
+function showResults(H32, W32) {
+  const t32 = thick === '3/4' ? 24 : 20;   // thickness in 1/32
+  const L32 = chosen.drawer * 32;          // side panel length = Blum drawer length
+  const BW32 = W32 + 16;                   // bottom width = front width + 1/2"
+  const BL32 = L32 + 16 - 2 * t32;         // bottom length = side length + 1/2" - 2 x front thickness
+  const tl = thick + '"';
+
+  $('rCab').textContent = fmt(depth32);
+  $('rDrw').textContent = fmt(L32);
+  $('rRun').textContent = chosen.id;
+
+  const side = `<div class="panel"><b>Left side panel</b> (1)<div>Length ${fmt(L32)} &nbsp;×&nbsp; Height ${fmt(H32)} &nbsp;×&nbsp; Thickness ${tl}</div></div>`;
+  const side2 = `<div class="panel"><b>Right side panel</b> (1)<div>Length ${fmt(L32)} &nbsp;×&nbsp; Height ${fmt(H32)} &nbsp;×&nbsp; Thickness ${tl}</div></div>`;
+  const front = `<div class="panel"><b>Front panel</b> (1)<div>Width ${fmt(W32)} &nbsp;×&nbsp; Height ${fmt(H32)} &nbsp;×&nbsp; Thickness ${tl}</div></div>`;
+  const rear = `<div class="panel"><b>Rear panel</b> (1)<div>Width ${fmt(W32)} &nbsp;×&nbsp; Height ${fmt(H32)} &nbsp;×&nbsp; Thickness ${tl}</div></div>`;
+  const bottom = `<div class="panel"><b>Bottom panel</b> (1)<div>Width ${fmt(BW32)} &nbsp;×&nbsp; Length ${fmt(BL32)}</div></div>`;
+  $('panels').innerHTML = side + side2 + front + rear + bottom;
+}
+
+fillSelects();
+go('box', false);
+</script>
+</body>
+</html>
